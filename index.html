@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pumpy | Cosmic Museum Journey</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;700&display=swap");
+
+      :root {
+        --bg: #000000;
+        --ink: #edf2ff;
+        --muted: #b6c5eb;
+        --gold: #e7be74;
+        --line: rgba(255, 255, 255, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, Arial, sans-serif;
+        overflow-x: hidden;
+      }
+
+      body {
+        background-image:
+          radial-gradient(
+            circle at 16% 12%,
+            rgba(91, 74, 184, 0.2),
+            transparent 34%
+          ),
+          radial-gradient(
+            circle at 84% 18%,
+            rgba(46, 129, 171, 0.18),
+            transparent 36%
+          ),
+          radial-gradient(
+            circle at 72% 82%,
+            rgba(128, 71, 140, 0.16),
+            transparent 38%
+          ),
+          linear-gradient(180deg, #020205, #04060d 48%, #020205 100%);
+      }
+
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0.1;
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.75) 0.7px,
+          transparent 0.7px
+        );
+        background-size: 3px 3px;
+      }
+
+      .orientation-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background:
+          radial-gradient(
+            circle at 30% 20%,
+            rgba(111, 159, 255, 0.2),
+            transparent 45%
+          ),
+          linear-gradient(180deg, rgba(5, 8, 18, 0.96), rgba(6, 10, 20, 0.98));
+      }
+
+      .orientation-gate.show {
+        display: flex;
+      }
+
+      .orientation-card {
+        width: min(560px, 100%);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: clamp(18px, 5vw, 28px);
+        text-align: center;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(255, 255, 255, 0.03)
+        );
+        backdrop-filter: blur(8px);
+      }
+
+      .orientation-card h2 {
+        font-size: clamp(1.8rem, 8vw, 2.8rem);
+      }
+
+      .orientation-card p {
+        margin-top: 8px;
+      }
+
+      .phone-icon {
+        width: 74px;
+        height: 46px;
+        border: 2px solid rgba(255, 255, 255, 0.72);
+        border-radius: 10px;
+        margin: 0 auto 12px;
+        position: relative;
+        animation: rotateHint 2s ease-in-out infinite;
+      }
+
+      .phone-icon::after {
+        content: "";
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      @keyframes rotateHint {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(90deg);
+        }
+      }
+
+      .scroll-track {
+        height: 980vh;
+        position: relative;
+        z-index: 2;
+      }
+
+      .viewport {
+        position: fixed;
+        inset: 0;
+        height: 100vh;
+        overflow: hidden;
+        perspective: 1400px;
+        perspective-origin: 50% 50%;
+      }
+
+      .space {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 28% 26%,
+            rgba(126, 88, 198, 0.16),
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 78% 64%,
+            rgba(92, 157, 212, 0.14),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 58% 78%,
+            rgba(181, 104, 157, 0.1),
+            transparent 48%
+          ),
+          linear-gradient(180deg, #020205 0%, #030713 52%, #020205 100%);
+      }
+
+      .camera {
+        position: absolute;
+        inset: 0;
+        will-change: transform;
+        transform-style: preserve-3d;
+      }
+
+      .starfield {
+        position: absolute;
+        width: 140vw;
+        height: 140vh;
+        left: -20vw;
+        top: -20vh;
+        z-index: 1;
+      }
+
+      .constellation-image {
+        position: absolute;
+
+        /* anchored top-right */
+        right: 6vw;
+        top: 8vh;
+
+        width: min(24vw, 360px);
+
+        opacity: 0.78;
+
+        pointer-events: none;
+
+        transform: translateZ(-2200px) scale(1);
+
+        filter: drop-shadow(0 0 14px rgba(255, 215, 92, 0.18))
+          drop-shadow(0 0 32px rgba(255, 215, 92, 0.06));
+
+        will-change: transform;
+      }
+
+      .planet-field {
+        position: absolute;
+        width: 180vw;
+        height: 180vh;
+        left: -40vw;
+        top: -40vh;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .planet {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow:
+          inset -20px -16px 26px rgba(0, 0, 0, 0.45),
+          inset 10px 8px 16px rgba(255, 255, 255, 0.08),
+          0 0 18px rgba(255, 255, 255, 0.08);
+        opacity: 1;
+        transform: translateZ(var(--z));
+      }
+
+      .planet::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 34% 30%,
+          rgba(255, 255, 255, 0.22),
+          transparent 36%
+        );
+      }
+
+      .planet.earth {
+        background: radial-gradient(
+          circle at 36% 28%,
+          #d6eeff 0%,
+          #78c0ff 22%,
+          #1f7cdb 42%,
+          #104584 72%,
+          #0a2449 100%
+        ) !important;
+      }
+
+      .planet.earth::before {
+        content: "";
+        position: absolute;
+        inset: 8% 10% 12% 12%;
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            circle at 26% 38%,
+            rgba(82, 182, 111, 0.92) 0 16%,
+            transparent 17%
+          ),
+          radial-gradient(
+            circle at 63% 51%,
+            rgba(87, 176, 105, 0.9) 0 14%,
+            transparent 15%
+          ),
+          radial-gradient(
+            circle at 49% 72%,
+            rgba(90, 170, 101, 0.85) 0 10%,
+            transparent 11%
+          );
+      }
+
+      .planet.saturn {
+        background: linear-gradient(
+          160deg,
+          #dcc89a 0%,
+          #b99c6c 45%,
+          #8f7048 100%
+        ) !important;
+      }
+
+      .planet.saturn::before {
+        content: "";
+        position: absolute;
+        width: 170%;
+        height: 34%;
+        left: -35%;
+        top: 33%;
+        border-radius: 50%;
+        border: 6px solid rgba(201, 179, 131, 0.82);
+        box-shadow: inset 0 0 10px rgba(130, 99, 58, 0.35);
+        transform: rotate(-18deg);
+        z-index: -1;
+      }
+
+      .debris-field {
+        position: absolute;
+        width: 160vw;
+        height: 160vh;
+        left: -30vw;
+        top: -30vh;
+        pointer-events: none;
+        transform-style: preserve-3d;
+        z-index: 3;
+      }
+
+      .star {
+        position: absolute;
+        width: var(--s);
+        height: var(--s);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          #ffffff 0%,
+          #ffffff 65%,
+          transparent 70%
+        );
+        opacity: var(--a);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.72);
+      }
+
+      .gem-star {
+        box-shadow: 0 0 20px rgba(255, 211, 87, 0.95);
+      }
+
+      .gem-line {
+        position: absolute;
+        height: 2px;
+        transform-origin: left center;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 211, 87, 0.08),
+          rgba(255, 211, 87, 0.95),
+          rgba(255, 211, 87, 0.08)
+        );
+      }
+
+      .debris {
+        position: absolute;
+        border-radius: 999px;
+        opacity: 1;
+        background: #3f3f3f;
+        box-shadow: 0 0 4px rgba(84, 84, 84, 0.14);
+        transform: rotate(var(--r));
+        will-change: transform, opacity;
+      }
+
+      .debris.near {
+        box-shadow: 0 0 8px rgba(100, 100, 100, 0.2);
+      }
+
+      .debris.mid {
+        box-shadow: 0 0 6px rgba(92, 92, 92, 0.14);
+      }
+
+      .debris.far {
+        opacity: 1;
+        box-shadow: 0 0 5px rgba(84, 84, 84, 0.1);
+      }
+
+      .rock {
+        border-radius: 14% 6% 18% 10% / 11% 16% 8% 15%;
+        clip-path: polygon(
+          8% 23%,
+          23% 9%,
+          46% 4%,
+          71% 13%,
+          88% 31%,
+          94% 53%,
+          84% 77%,
+          63% 91%,
+          35% 95%,
+          13% 81%,
+          4% 58%
+        );
+        background:
+          radial-gradient(
+            circle at 24% 22%,
+            rgba(154, 164, 180, 0.52),
+            rgba(154, 164, 180, 0) 24%
+          ),
+          radial-gradient(
+            circle at 63% 35%,
+            rgba(5, 8, 14, 0.86),
+            rgba(5, 8, 14, 0) 34%
+          ),
+          radial-gradient(
+            circle at 42% 67%,
+            rgba(7, 10, 16, 0.8),
+            rgba(7, 10, 16, 0) 31%
+          ),
+          linear-gradient(
+            148deg,
+            #5d5d5d 0%,
+            #474747 34%,
+            #313131 58%,
+            #1d1d1d 100%
+          );
+        border: 1px solid rgba(126, 126, 126, 0.34);
+        box-shadow:
+          inset -13px -15px 18px rgba(0, 0, 0, 0.82),
+          inset 6px 8px 8px rgba(170, 170, 170, 0.08),
+          0 0 5px rgba(70, 70, 70, 0.1);
+        overflow: hidden;
+      }
+
+      .rock::before,
+      .rock::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      .rock::before {
+        inset: 14% 16% auto auto;
+        width: 34%;
+        height: 30%;
+        background: radial-gradient(
+          circle at 45% 40%,
+          rgba(4, 6, 10, 0.92),
+          rgba(4, 6, 10, 0.24) 62%,
+          transparent 64%
+        );
+      }
+
+      .rock::after {
+        inset: auto auto 16% 20%;
+        width: 38%;
+        height: 32%;
+        background: radial-gradient(
+          circle at 55% 45%,
+          rgba(5, 7, 12, 0.88),
+          rgba(5, 7, 12, 0.2) 60%,
+          transparent 62%
+        );
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        padding: 16px;
+        perspective: 1400px;
+      }
+
+      .layer {
+        position: absolute;
+        width: min(960px, calc(100% - 22px));
+        opacity: 0;
+        transform: translateX(0) translateY(0) translateZ(-600px) scale(0.9);
+        display: grid;
+        place-items: center;
+        transform-style: preserve-3d;
+      }
+
+      .card {
+        border: none;
+        border-radius: 22px;
+        padding: clamp(18px, 3vw, 34px);
+        background: transparent;
+        backdrop-filter: none;
+        max-height: 84vh;
+        overflow: auto;
+        width: min(920px, 100%);
+      }
+
+      .kicker {
+        font-size: 0.76rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 700;
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 7vw, 5.6rem);
+        line-height: 0.92;
+        margin-top: 8px;
+      }
+
+      h2 {
+        font-size: clamp(1.8rem, 5.5vw, 3.2rem);
+        margin-bottom: 6px;
+      }
+
+      p {
+        margin: 10px 0 0;
+        color: #d4dffb;
+        line-height: 1.7;
+      }
+
+      .facts {
+        margin-top: 12px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .fact {
+        border-left: 2px solid var(--gold);
+        padding-left: 10px;
+        font-size: 0.95rem;
+      }
+
+      .gemini-photo-strip {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .fade-photo {
+        height: 190px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        position: relative;
+      }
+
+      .fade-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.84) saturate(0.95);
+      }
+
+      .fade-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(7, 12, 25, 0.86),
+          transparent 50%,
+          rgba(7, 12, 25, 0.86)
+        );
+      }
+
+      .exhibit {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .exhibit-media {
+        min-height: 260px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        position: relative;
+      }
+
+      .exhibit-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .exhibit-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(7, 12, 25, 0.64),
+          rgba(7, 12, 25, 0.06),
+          rgba(7, 12, 25, 0.64)
+        );
+      }
+
+      .finale {
+        text-align: center;
+      }
+
+      .finale h2 {
+        font-size: clamp(2rem, 8vw, 5rem);
+      }
+
+      .letter {
+        margin-top: 12px;
+        font-style: italic;
+        color: #e4ecff;
+      }
+
+      @media (max-width: 860px) {
+        .exhibit {
+          grid-template-columns: 1fr;
+        }
+
+        .gemini-photo-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .layer {
+          width: calc(100% - 14px);
+        }
+
+        .card {
+          border-radius: 16px;
+          padding: 16px;
+          max-height: 86vh;
+          width: min(94vw, 520px);
+        }
+
+        .fade-photo {
+          height: 160px;
+        }
+
+        .exhibit-media {
+          min-height: 220px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      @media (orientation: landscape) and (max-width: 960px) {
+        .layer {
+          width: calc(100% - 10px);
+        }
+
+        .card {
+          width: min(92vw, 680px);
+          max-height: 80vh;
+          padding: 14px;
+          border-radius: 14px;
+        }
+
+        .exhibit-media {
+          min-height: 160px;
+        }
+
+        .fade-photo {
+          height: 120px;
+        }
+
+        h1 {
+          font-size: clamp(1.6rem, 4.6vw, 2.4rem);
+        }
+
+        h2 {
+          font-size: clamp(1.3rem, 3.8vw, 2rem);
+        }
+
+        h3 {
+          font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grain"></div>
+    <div class="orientation-gate" id="orientationGate" aria-live="polite">
+      <div class="orientation-card">
+        <div class="phone-icon" aria-hidden="true"></div>
+        <h2>Rotate To Landscape</h2>
+        <p>
+          This experience starts in landscape mode for the full cinematic
+          journey.
+        </p>
+      </div>
+    </div>
+
+    <section class="scroll-track" id="scrollTrack">
+      <div class="viewport">
+        <div class="space"></div>
+        <div class="camera" id="camera">
+          <div class="planet-field" id="planetField"></div>
+          <div class="starfield" id="starfield"></div>
+          <img
+            class="constellation-image"
+            src="geminiConst.webp"
+            alt="Gemini constellation"
+          />
+          <div class="debris-field" id="debrisField"></div>
+        </div>
+
+        <div class="overlay">
+          <div class="layer" id="layer-0">
+            <article class="card">
+              <span class="kicker">A Celestial Journey</span>
+              <h1>The Gemini Museum</h1>
+
+              <p>
+                Somewhere between stardust and memory, a story begins to glow —
+                the story of someone born beneath Gemini skies.
+              </p>
+
+              <p>Scroll slowly. The universe remembers everything.</p>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-1">
+            <article class="card">
+              <span class="kicker">The Constellation</span>
+              <h2>When Gemini Wakes</h2>
+
+              <p>
+                There is a moment each year when the sky forgets how to stay
+                still.
+              </p>
+
+              <p>
+                Thoughts move faster, stars feel closer, and everything begins
+                to breathe in duality.
+              </p>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-2">
+            <article class="card">
+              <span class="kicker">May 24 — Cosmic Highlights</span>
+
+              <h2>When the Universe Spoke in Patterns</h2>
+
+              <div class="facts" id="facts">
+                <div class="fact">
+                  1844 — The first telegraph message traveled across silence,
+                  and distance stopped feeling infinite.
+                </div>
+
+                <div class="fact">
+                  1883 — A bridge rose between two worlds, as if the earth
+                  itself learned how to connect its own longing.
+                </div>
+
+                <div class="fact">
+                  1941 — A voice was born into music that would one day teach
+                  words how to carry emotion differently.
+                </div>
+
+                <div class="fact">
+                  1993 — A nation stepped into global recognition, like a star
+                  finally finding its place in a constellation.
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-3">
+            <article class="card">
+              <span class="kicker">May 24</span>
+              <h2>A Star Becomes a Story</h2>
+
+              <div class="fact">
+                And somewhere in this repeating pattern of arrival and
+                transformation… the universe prepared one more story it had not
+                yet told.
+              </div>
+
+              <p>
+                Because on that day, Pumpy arrived - quietly rewriting the
+                brightness of everything after.
+              </p>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-4">
+            <article class="card" style="scrollbar-width: none">
+              <span class="kicker">Her Light</span>
+
+              <h2>She Carries the Sky Within Her</h2>
+
+              <p>Born into a kind of energy that bends the sky around her.</p>
+
+              <p>
+                Thoughtful like silence before a star ignites. Playful like
+                light refusing to stay in one place. Deep like stories the
+                universe doesn’t fully explain.
+              </p>
+
+              <div class="gemini-photo-strip" style="padding-left: 0%">
+                <figure class="fade-photo">
+                  <img src="1.JPG" alt="Portrait left" />
+                </figure>
+              </div>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-5">
+            <article class="card" style="scrollbar-width: none">
+              <span class="kicker">Exhibit I</span>
+
+              <div class="exhibit">
+                <figure class="exhibit-media" style="max-height: 290px">
+                  <img src="2.JPG" alt="Curiosity exhibit" />
+                </figure>
+
+                <div>
+                  <h3>Curiosity</h3>
+                  <p>
+                    You don’t look at the world, you ask it to reveal itself.
+                  </p>
+
+                  <p>And somehow, the world always agrees.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-6">
+            <article class="card">
+              <span class="kicker">Exhibit II</span>
+
+              <div class="exhibit">
+                <figure class="exhibit-media" style="max-height: 260px">
+                  <img src="3.jpeg" alt="Energy exhibit" />
+                </figure>
+
+                <div>
+                  <h3>Energy</h3>
+                  <p>You move like a spark that refuses to fade.</p>
+
+                  <p>
+                    Everything around you becomes slightly brighter, slightly
+                    faster, slightly more alive.
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-7">
+            <article class="card">
+              <span class="kicker">Exhibit III</span>
+
+              <div class="exhibit">
+                <figure class="exhibit-media">
+                  <img src="4.jpeg" alt="Duality exhibit" />
+                </figure>
+
+                <div>
+                  <h3>Duality</h3>
+                  <p>
+                    You are both storm and silence, laughter and thought,
+                    stillness and movement.
+                  </p>
+
+                  <p>And somehow, all of it feels perfectly in balance.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-8">
+            <article class="card" style="scrollbar-width: none">
+              <span class="kicker">Exhibit IV</span>
+
+              <div class="exhibit">
+                <figure class="exhibit-media" style="max-height: 290px">
+                  <img src="5.JPG" alt="Light exhibit" />
+                </figure>
+
+                <div>
+                  <h3>Light</h3>
+                  <p>Some people reflect the world.</p>
+
+                  <p>You change how it shines.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="layer" id="layer-9">
+            <article class="card finale">
+              <span class="kicker"></span>
+              <h2>Happy Birthday,</h2>
+              <h2>Pumpy</h2>
+
+              <p class="letter">
+                The universe didn’t just place you in it. It made room for you
+                to glow.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const starfield = document.getElementById("starfield");
+      const planetField = document.getElementById("planetField");
+      const debrisField = document.getElementById("debrisField");
+      const camera = document.getElementById("camera");
+      const scrollTrack = document.getElementById("scrollTrack");
+      const orientationGate = document.getElementById("orientationGate");
+      const facts = document.getElementById("facts");
+      const constellation = document.querySelector(".constellation-image");
+
+      const may24Facts = [];
+
+      may24Facts.forEach((text) => {
+        const item = document.createElement("div");
+        item.className = "fact";
+        item.textContent = text;
+        facts.appendChild(item);
+      });
+
+      const geminiPoints = [];
+      const geminiLinks = [];
+
+      function addStar(x, y, size, alpha, gem = false) {
+        const s = document.createElement("span");
+        s.className = "star" + (gem ? " gem-star" : "");
+        s.style.left = x + "%";
+        s.style.top = y + "%";
+        s.style.setProperty("--s", size + "px");
+        s.style.setProperty("--a", alpha);
+        starfield.appendChild(s);
+      }
+
+      for (let i = 0; i < 160; i++) {
+        addStar(
+          Math.random() * 100,
+          Math.random() * 100,
+          Math.random() * 2.5 + 1,
+          Math.random() * 0.75 + 0.2,
+        );
+      }
+
+      const planets = [
+        {
+          x: 14,
+          y: 20,
+          size: 176,
+          z: "-1000px",
+          colorA: "#6d79a8",
+          colorB: "#2f3551",
+          type: "earth",
+        },
+        {
+          x: 79,
+          y: 22,
+          size: 210,
+          z: "-760px",
+          colorA: "#a68f7a",
+          colorB: "#4f4135",
+          type: "saturn",
+        },
+        {
+          x: 70,
+          y: 74,
+          size: 300,
+          z: "-1300px",
+          colorA: "#5f6f8d",
+          colorB: "#293548",
+          type: "",
+        },
+      ];
+
+      planets.forEach((p) => {
+        const el = document.createElement("span");
+        el.className = "planet" + (p.type ? " " + p.type : "");
+        el.style.left = p.x + "%";
+        el.style.top = p.y + "%";
+        el.style.width = p.size + "px";
+        el.style.height = p.size + "px";
+        el.style.setProperty("--z", p.z);
+        el.style.background =
+          "linear-gradient(145deg, " + p.colorA + ", " + p.colorB + ")";
+        planetField.appendChild(el);
+      });
+
+      function addDebris(x, y, w, h, opacity, rot, depthClass, zDepth, isRock) {
+        const d = document.createElement("span");
+        d.className = "debris " + depthClass + (isRock ? " rock" : "");
+        d.style.left = x + "%";
+        d.style.top = y + "%";
+        d.style.width = w + "px";
+        d.style.height = h + "px";
+        d.style.setProperty("--o", opacity.toFixed(2));
+        d.style.setProperty("--r", rot + "deg");
+        d.style.transform =
+          "translateZ(" + zDepth + "px) rotate(" + rot + "deg)";
+        debrisField.appendChild(d);
+        return d;
+      }
+
+      const rocks = [];
+      const ambientRocks = [];
+      // Sparse cinematic rocks: opposite side of card lanes with random interval offsets.
+      for (let i = 0; i < 54; i++) {
+        const cardSide = i % 2 === 0 ? 1 : -1; // mirrors card alternation
+        const side = -cardSide; // force opposite side of active card
+        const depthClass = i % 3 === 0 ? "near" : i % 3 === 1 ? "mid" : "far";
+        const isHero = i % 11 === 0;
+        const sizeBase =
+          depthClass === "near" ? 300 : depthClass === "mid" ? 230 : 170;
+        const w =
+          (isHero ? sizeBase * 1.45 : sizeBase) + Math.sin(i * 1.11) * 42;
+        const h = w * (0.7 + (i % 4) * 0.06);
+        const o = 1;
+        const r = (i * 29) % 360;
+        const x = side > 0 ? 82 : 18;
+        const y = 46 + Math.sin(i * 0.73) * 20;
+        const el = addDebris(x, y, w, h, o, r, depthClass, -1200, true);
+        rocks.push({
+          el,
+          side,
+          size: w,
+          hero: isHero,
+          rot: r,
+          yNorm: y / 100,
+          baseOpacity: o,
+          // random interval offset so rocks don't feel evenly spaced
+          offset: (Math.sin(i * 2.17) * 0.5 + 0.5) * 520,
+        });
+      }
+
+      // Free-floating ambient rocks in the travel corridor.
+      for (let i = 0; i < 96; i++) {
+        const depthClass = i % 3 === 0 ? "near" : i % 3 === 1 ? "mid" : "far";
+        const isHero = i % 19 === 0;
+        const sizeBase =
+          depthClass === "near" ? 120 : depthClass === "mid" ? 92 : 66;
+        const w =
+          (isHero ? sizeBase * 1.6 : sizeBase) + Math.sin(i * 1.41) * 18;
+        const h = w * (0.72 + (i % 5) * 0.045);
+        const o = 1;
+        const r = (i * 43) % 360;
+        const x = (Math.sin(i * 2.13) * 0.42 + 0.5) * 100;
+        const y = (Math.cos(i * 1.77) * 0.38 + 0.5) * 100;
+        const el = addDebris(x, y, w, h, o, r, depthClass, -1600, true);
+        ambientRocks.push({
+          el,
+          xNorm: x / 100,
+          yNorm: y / 100,
+          rot: r,
+          size: w,
+          hero: isHero,
+          baseOpacity: o,
+          depthOffset: (Math.sin(i * 0.91) * 0.5 + 0.5) * 1500,
+          wobble: i * 0.61,
+        });
+      }
+
+      geminiPoints.forEach((p) => addStar(p.x, p.y, 7.5, 1, true));
+
+      for (let i = 0; i < geminiLinks.length; i++) {
+        const a = geminiPoints[geminiLinks[i][0]];
+        const b = geminiPoints[geminiLinks[i][1]];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+        const line = document.createElement("span");
+        line.className = "gem-line";
+        line.style.left = a.x + "%";
+        line.style.top = a.y + "%";
+        line.style.width = length + "%";
+        line.style.transform = "rotate(" + angle + "deg)";
+        starfield.appendChild(line);
+      }
+
+      const layers = Array.from({ length: 10 }, (_, i) =>
+        document.getElementById("layer-" + i),
+      );
+
+      function shouldGateOrientation() {
+        const isTouchDevice =
+          window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+          navigator.maxTouchPoints > 0;
+        const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+        return isTouchDevice && isPortrait;
+      }
+
+      function updateOrientationGate() {
+        const gated = shouldGateOrientation();
+        if (gated) {
+          orientationGate.classList.add("show");
+          document.body.style.overflow = "hidden";
+        } else {
+          orientationGate.classList.remove("show");
+          document.body.style.overflow = "";
+          animateJourney();
+        }
+      }
+
+      function layerOpacity(progress, idx, total) {
+        if (idx === 0) {
+          if (progress <= 0.01) return 1;
+          if (progress <= 0.08) {
+            return 1 - (progress - 0.01) / 0.07;
+          }
+          return 0;
+        }
+
+        const vw = window.innerWidth;
+        const compact = vw < 900;
+        const narrow = vw < 640;
+
+        const spacing = narrow ? 2400 : compact ? 3000 : 3800;
+        const base = narrow ? 1500 : compact ? 1900 : 2300;
+        const travel = progress * (total - 1) * spacing;
+        const z = travel - idx * spacing - base;
+
+        const zEnter = narrow ? -1600 : compact ? -2000 : -2400;
+        const zFull = narrow ? -600 : compact ? -700 : -850;
+        const zHoldEnd = narrow ? 350 : compact ? 450 : 550;
+        const zFadeEnd = narrow ? 900 : compact ? 1100 : 1300;
+
+        // CONTROL TIMING FOR THE FINALE CARD (idx === 9)
+        if (idx === total - 1) {
+          // Travel in empty space: Keep hidden until 96% scroll track
+          if (progress < 0.96) return 0;
+
+          // Smoothly fade it in during the final 4% stretch
+          const finalFade = (progress - 0.96) / 0.04;
+          return Math.max(0, Math.min(1, finalFade));
+        }
+
+        // All other cards follow standard 3D spatial properties
+        if (z <= zEnter || z >= zFadeEnd) return 0;
+        if (z < zFull) {
+          return Math.max(0, Math.min(1, (z - zEnter) / (zFull - zEnter)));
+        }
+        if (z <= zHoldEnd) return 1;
+        return Math.max(0, Math.min(1, (zFadeEnd - z) / (zFadeEnd - zHoldEnd)));
+      }
+
+      function titleCardPose(progress, idx, total) {
+        if (idx === 0) {
+          const t = Math.max(0, Math.min(1, progress / 0.08));
+          return {
+            x: 0,
+            y: -t * 8,
+            z: -200 + t * 2200,
+            rot: -t * 6,
+            scale: 1 + t * 1.8,
+          };
+        }
+        const rightRoad = idx % 2 === 0;
+        const roadSide = rightRoad ? 1 : -1;
+        const vw = window.innerWidth;
+        const compact = vw < 900;
+        const narrow = vw < 640;
+
+        const spacing = narrow ? 2400 : compact ? 3000 : 3800;
+        const base = narrow ? 1500 : compact ? 1900 : 2300;
+        const travel = progress * (total - 1) * spacing;
+        let z = travel - idx * spacing - base;
+
+        // POSITIONING FOR THE FINALE CARD
+        if (idx === total - 1) {
+          if (progress < 0.96) {
+            z = -3500; // Suspend deep in space during the empty travel window
+          } else {
+            const finalPolation = (progress - 0.96) / 0.04; // Glide forward smoothly over the last 4%
+            z = -3500 * (1 - finalPolation) + -400 * finalPolation;
+          }
+        }
+
+        const xAmp = narrow ? 36 : compact ? 44 : 56;
+        const zEnter = narrow ? -1600 : compact ? -2000 : -2400;
+        const zFadeEnd = narrow ? 900 : compact ? 1100 : 1300;
+        const pass = Math.max(
+          0,
+          Math.min(1, (z - zEnter) / (zFadeEnd - zEnter)),
+        );
+
+        const x = idx === total - 1 ? 0 : roadSide * ((pass * 2 - 1) * xAmp);
+        const y = narrow ? -8 : -10;
+        const rot = idx === total - 1 ? 0 : rightRoad ? -4.5 : 4.5;
+
+        const scaleNear = narrow ? 1.04 : 1.08;
+        const scaleFar = 0.9;
+        const nearPhase = Math.max(0, Math.min(1, (z + 1500) / 1800));
+        const scale = scaleFar + (scaleNear - scaleFar) * nearPhase;
+
+        return { x, y, z, rot, scale };
+      }
+      function titleCardPose(progress, idx, total) {
+        if (idx === 0) {
+          const t = Math.max(0, Math.min(1, progress / 0.08));
+          return {
+            x: 0,
+            y: -t * 8,
+            z: -200 + t * 2200,
+            rot: -t * 6,
+            scale: 1 + t * 1.8,
+          };
+        }
+        const rightRoad = idx % 2 === 0;
+        const roadSide = rightRoad ? 1 : -1;
+        const vw = window.innerWidth;
+        const compact = vw < 900;
+        const narrow = vw < 640;
+
+        // Shift calculations back slightly to give Exhibit IV a higher exit velocity
+        const spacing = narrow ? 2400 : compact ? 3000 : 3800;
+        const base = narrow ? 1500 : compact ? 1900 : 2300;
+        const travel = progress * (total - 1) * spacing;
+        let z = travel - idx * spacing - base;
+
+        // POSITIONING FOR THE FINALE CARD
+        if (idx === total - 1) {
+          if (progress < 0.94) {
+            z = -3000; // Standby position deep in space during the empty travel segment
+          } else {
+            const finalPolation = (progress - 0.94) / 0.06;
+            z = -3000 * (1 - finalPolation) + -400 * finalPolation; // Glide cleanly to the front
+          }
+        }
+
+        const xAmp = narrow ? 36 : compact ? 44 : 56;
+        const zEnter = narrow ? -1600 : compact ? -2000 : -2400;
+        const zFadeEnd = narrow ? 900 : compact ? 1100 : 1300;
+        const pass = Math.max(
+          0,
+          Math.min(1, (z - zEnter) / (zFadeEnd - zEnter)),
+        );
+
+        // Keep final card centered, allow others to fly out to their respective sides
+        const x = idx === total - 1 ? 0 : roadSide * ((pass * 2 - 1) * xAmp);
+        const y = narrow ? -8 : -10;
+        const rot = idx === total - 1 ? 0 : rightRoad ? -4.5 : 4.5;
+
+        const scaleNear = narrow ? 1.04 : 1.08;
+        const scaleFar = 0.9;
+        const nearPhase = Math.max(0, Math.min(1, (z + 1500) / 1800));
+        const scale = scaleFar + (scaleNear - scaleFar) * nearPhase;
+
+        return { x, y, z, rot, scale };
+      }
+
+      let rafPending = false;
+
+      function updateRocks(progress, flowSign, flowStrength) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const compact = vw < 900;
+        const narrow = vw < 640;
+        const spacing = narrow ? 2300 : compact ? 2850 : 3600;
+        const base = narrow ? 1850 : compact ? 2250 : 2750;
+        const travel = progress * (rocks.length - 1) * spacing;
+        const rockSpan = spacing * rocks.length;
+
+        for (let i = 0; i < rocks.length; i++) {
+          const rock = rocks[i];
+          const rawZ = travel - i * spacing - base + rock.offset;
+          const z =
+            ((((rawZ + rockSpan * 0.5) % rockSpan) + rockSpan) % rockSpan) -
+            rockSpan * 0.5;
+          const zEnter = narrow ? -2200 : compact ? -2800 : -3400;
+          const zNear = narrow ? 240 : compact ? 320 : 420;
+
+          const phase = Math.max(
+            0,
+            Math.min(1, (z - zEnter) / (zNear - zEnter)),
+          );
+          const laneX = rock.side * (narrow ? 0.42 : compact ? 0.46 : 0.5) * vw;
+          const yBase = (rock.yNorm - 0.5) * vh * 0.9 - vh * 0.12;
+          const passPush = Math.max(0, Math.min(1, (z + 80) / 900));
+          const peel = passPush * passPush * vw * 0.42 * rock.side;
+          const behindSweep = Math.max(0, z / 420);
+          const sideKick = behindSweep * behindSweep * vw * 0.78 * rock.side;
+          const flowDrift = flowSign * flowStrength * (narrow ? 0.48 : 0.62);
+          const x = laneX + peel + sideKick + flowDrift;
+          const y = yBase + Math.sin(progress * 7.5 + i) * 12;
+
+          const nearPhase = Math.max(
+            0,
+            Math.min(1, (z - zEnter) / (zNear - zEnter)),
+          );
+          const approachScale =
+            (rock.hero ? 0.62 : 0.48) + nearPhase * (rock.hero ? 3.25 : 2.35);
+          const spin = rock.rot + phase * 52;
+
+          const zMapped = Math.min(z, rock.hero ? 300 : 220);
+          rock.el.style.transform =
+            "translate3d(" +
+            x.toFixed(2) +
+            "px," +
+            y.toFixed(2) +
+            "px," +
+            zMapped.toFixed(2) +
+            "px) rotate(" +
+            spin.toFixed(2) +
+            "deg) scale(" +
+            approachScale.toFixed(3) +
+            ")";
+          rock.el.style.opacity = "1";
+        }
+
+        // Ambient fly-through rocks across the space corridor.
+        const ambientSpacing = narrow ? 1500 : compact ? 1850 : 2300;
+        const ambientBase = narrow ? 1700 : compact ? 2050 : 2500;
+        const ambientTravel =
+          progress * (ambientRocks.length - 1) * (ambientSpacing * 1.26);
+        const ambientSpan = ambientSpacing * ambientRocks.length;
+
+        for (let i = 0; i < ambientRocks.length; i++) {
+          const rock = ambientRocks[i];
+          const rawZ =
+            ambientTravel - i * ambientSpacing - ambientBase + rock.depthOffset;
+          const z =
+            ((((rawZ + ambientSpan * 0.5) % ambientSpan) + ambientSpan) %
+              ambientSpan) -
+            ambientSpan * 0.5;
+          const zEnter = narrow ? -3200 : compact ? -3800 : -4600;
+          const zNear = narrow ? 180 : compact ? 240 : 320;
+
+          const xBase = (rock.xNorm - 0.5) * vw * 1.2;
+          const yBase = (rock.yNorm - 0.5) * vh * 0.92 - vh * 0.11;
+          const xDrift = Math.sin(progress * 10.5 + rock.wobble) * 24;
+          const yDrift = Math.cos(progress * 8.2 + rock.wobble * 0.7) * 28;
+          const passOut = Math.max(0, Math.min(1, (z + 120) / 980));
+          const sidePush =
+            Math.sign(xBase || 1) * passOut * passOut * vw * 0.22;
+          const behindSweep = Math.max(0, z / 440);
+          const sideKick =
+            Math.sign(xBase || 1) * behindSweep * behindSweep * vw * 0.52;
+          const flowDrift = flowSign * flowStrength * 0.38;
+          const x = xBase + xDrift + sidePush + sideKick + flowDrift;
+          const y = yBase + yDrift;
+
+          const nearPhase = Math.max(
+            0,
+            Math.min(1, (z - zEnter) / (zNear - zEnter)),
+          );
+          const scale =
+            (rock.hero ? 0.52 : 0.38) + nearPhase * (rock.hero ? 2.35 : 1.7);
+          const spin = rock.rot + progress * 84 + i * 2.7;
+
+          const zMapped = Math.min(z, rock.hero ? 250 : 180);
+          rock.el.style.transform =
+            "translate3d(" +
+            x.toFixed(2) +
+            "px," +
+            y.toFixed(2) +
+            "px," +
+            zMapped.toFixed(2) +
+            "px) rotate(" +
+            spin.toFixed(2) +
+            "deg) scale(" +
+            scale.toFixed(3) +
+            ")";
+          rock.el.style.opacity = "1";
+        }
+      }
+
+      function animateJourney() {
+        const rect = scrollTrack.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        const p = Math.max(0, Math.min(1, -rect.top / total));
+        const cardCount = layers.length;
+        const u = p * (cardCount - 1);
+
+        // FIX: Cap the segment index so it never overflows the array bounds
+        const seg = Math.min(cardCount - 2, Math.floor(u));
+        const t = u - seg;
+        const roadSide = seg % 2 === 0 ? 1 : -1;
+
+        // Shuttle flight path:
+        const altCrest = Math.sin(p * Math.PI * 9);
+        const longX = Math.sin(p * Math.PI * 1.05) * 38;
+        const longY = Math.cos(p * Math.PI * 1.25) * 15.5;
+        const midX = Math.sin(p * Math.PI * 3.2 + 0.9) * 12;
+        const midY = Math.cos(p * Math.PI * 2.8 + 1.2) * 8.9;
+        const surgeX = altCrest * 7.2;
+        const surgeY = Math.cos(p * Math.PI * 9) * 4.4;
+
+        // Road-follow steering
+        const follow = -roadSide * Math.sin(t * Math.PI) * 30;
+        const preBank =
+          -roadSide * Math.sin(Math.max(0, (t - 0.08) / 0.32) * Math.PI) * 12;
+        const exitDrift =
+          roadSide * Math.sin(Math.max(0, (t - 0.62) / 0.38) * Math.PI) * 10;
+        const flowX = longX + midX + surgeX + follow + preBank + exitDrift;
+        const flowSign = flowX === 0 ? -roadSide : Math.sign(flowX);
+        const flowStrength = Math.min(70, Math.abs(flowX));
+        const push = 1 + p * 2.7;
+        const roll =
+          Math.sin(p * Math.PI * 2.9 + 0.7) * 14.5 +
+          Math.sin(p * Math.PI * 8.4) * 3.6 +
+          Math.sin(t * Math.PI) * -roadSide * 12.5;
+        const yaw =
+          Math.sin(p * Math.PI * 2.1 + 0.4) * 10.5 +
+          Math.sin(t * Math.PI) * -roadSide * 16.5;
+        const pitch = Math.cos(p * Math.PI * 2.0 + 0.2) * 5.8;
+
+        // ADD THIS right before camera.style.transform assignment:
+        const finalEase = p > 0.92 ? 1 - (p - 0.92) / 0.08 : 1;
+        const finalRoll = roll * finalEase;
+        const finalPitch = pitch * finalEase;
+        const finalYaw = yaw * finalEase;
+
+        // Then update the transform string to use those eased values:
+        camera.style.transform =
+          "translate(" +
+          flowX.toFixed(2) +
+          "vw," +
+          (longY + midY + surgeY).toFixed(2) +
+          "vh) scale(" +
+          push.toFixed(3) +
+          ") rotate(" +
+          finalRoll.toFixed(2) +
+          "deg) rotateX(" +
+          finalPitch.toFixed(2) +
+          "deg) rotateY(" +
+          finalYaw.toFixed(2) +
+          "deg)";
+
+        const constX = flowX * 0.045 + Math.sin(p * Math.PI * 1.2) * 0.8;
+        const constY =
+          (longY + midY) * 0.035 + Math.cos(p * Math.PI * 1.1) * 0.5;
+        const constScale = 1 + Math.sin(p * Math.PI * 0.8) * 0.012;
+
+        constellation.style.transform =
+          "translate3d(" +
+          constX.toFixed(2) +
+          "vw," +
+          constY.toFixed(2) +
+          "vh," +
+          "-2200px) " +
+          "scale(" +
+          constScale.toFixed(3) +
+          ")";
+
+        updateRocks(p, flowSign, flowStrength);
+
+        layers.forEach((layer, idx) => {
+          if (!layer) return; // Guard clause just in case
+          const o = layerOpacity(p, idx, layers.length);
+          const pose = titleCardPose(p, idx, layers.length);
+          layer.style.opacity = o.toFixed(3);
+          const xPx = (pose.x / 100) * window.innerWidth;
+          const yPx = (pose.y / 100) * window.innerHeight;
+          layer.style.transform =
+            "translate(" +
+            xPx.toFixed(2) +
+            "px," +
+            yPx.toFixed(2) +
+            "px) translateZ(" +
+            pose.z.toFixed(2) +
+            "px) rotate(" +
+            pose.rot.toFixed(2) +
+            "deg) scale(" +
+            pose.scale.toFixed(3) +
+            ")";
+        });
+        rafPending = false;
+      }
+
+      function requestJourneyFrame() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(animateJourney);
+      }
+
+      animateJourney();
+      window.addEventListener("scroll", requestJourneyFrame, { passive: true });
+      window.addEventListener("resize", updateOrientationGate);
+      window.addEventListener("orientationchange", updateOrientationGate);
+      updateOrientationGate();
+    </script>
+  </body>
+</html>
